@@ -12,6 +12,15 @@
       ]
     },
     {
+      "source": "/(site.css|clients/(.*))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/(logo.webp|og.png|favicon.ico|favicon-32.png|apple-touch-icon.png)",
       "headers": [
         {

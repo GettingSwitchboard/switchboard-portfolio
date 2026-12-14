@@ -8,195 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap">
-<style>
-/* Layout: one navy "control room". Hero with the patch panel, then a master-detail work index
-   (one project open at a time), a filterable automation grid, and a closing band with process + contact.
-   Single committed dark look for every viewer. */
-:root{
-  --ink:#041A2E; --navy:#072643; --panel:#0A2F52; --raise:#0F3A63; --line:#1D4A75;
-  --ivory:#F3F6F8; --mist:#A9BCCF; --dim:#8BA2BA;
-  --teal:#16C9B6; --teal-hi:#4FE0CF;
-  --paper:#F4F7FA; --text:#0B1B2E; --muted:#4A6077;
-  --f-display:"Newsreader", "Iowan Old Style", Georgia, serif;
-  --f-sans:"Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --wrap:1240px; --r:14px;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-body{background:var(--navy);color:var(--ivory);font:16px/1.55 var(--f-sans);-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
-h1,h2,h3{font-family:var(--f-display);font-weight:500;letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}
-p{margin:0}
-.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 .95rem var(--f-sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
-.btn-teal{background:var(--teal);color:var(--ink)}
-.btn-teal:hover{background:var(--teal-hi)}
-.btn-line{border-color:var(--line);color:var(--ivory);background:transparent}
-.btn-line:hover{border-color:var(--teal)}
-.muted{color:var(--mist)}
-
-/* header */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(4,26,46,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 1.15rem var(--f-sans);letter-spacing:-.01em}
-.brand img{width:32px;height:auto;display:block}
-.top nav{display:flex;gap:26px;margin-left:auto;font-size:.93rem}
-.top nav a{text-decoration:none;color:var(--mist)}
-.top nav a:hover{color:var(--ivory)}
-.top .btn{min-height:40px;padding:0 18px}
-@media (max-width:760px){.top nav{display:none}.top .btn{margin-left:auto}}
-
-/* hero */
-.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(22,201,182,.10),transparent 60%),var(--ink);border-bottom:1px solid var(--line)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 56px}
-.hero h1{font-size:clamp(2.5rem,5.2vw,4.4rem)}
-.lede{margin-top:20px;font-size:1.12rem;color:var(--mist);max-width:36em}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:40px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
-.facts div{display:grid;gap:2px}
-.facts b{font:500 2.2rem/1 var(--f-display);color:var(--ivory)}
-.facts span{font-size:.88rem;color:var(--mist)}
-@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px;padding-block:44px}}
-@media (max-width:480px){.facts{gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:1.8rem}.facts span{font-size:.78rem}.ctas .btn{flex:1 1 auto}.hero h1{font-size:2.3rem}.lede{font-size:1rem}}
-
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.panel-head{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--mist);margin-bottom:10px}
-.panel-head b{color:var(--teal);font-weight:500}
-.patch{display:grid;grid-template-columns:auto minmax(40px,1fr) 104px}
-.jacks{display:grid;grid-template-rows:repeat(6,1fr)}
-.jack{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:46px;font:500 .9rem var(--f-sans);color:var(--ivory);background:none;border:0;padding:0;cursor:pointer;text-align:right}
-.jack .dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--dim);background:var(--ink);flex:none;transition:all .3s}
-.jack.on .dot{border-color:var(--teal);background:var(--teal);box-shadow:0 0 0 4px rgba(22,201,182,.18)}
-.jack:hover .lbl{color:var(--teal-hi)}
-.cables{position:relative}
-.cables svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.cables path{fill:none;stroke:#3A5F86;stroke-width:2.4;vector-effect:non-scaling-stroke;transition:stroke .45s}
-.cables path.on{stroke:var(--teal)}
-.socket{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--dim);border-radius:12px;margin-block:6px;padding:8px;text-align:center;font-size:.8rem;color:var(--mist);transition:border-color .4s}
-.socket.on{border-style:solid;border-color:var(--teal)}
-.socket img{width:42px;height:auto}
-.panel-foot{margin-top:8px;font-size:.83rem;color:var(--dim)}
-@media (max-width:480px){.patch{grid-template-columns:auto minmax(24px,1fr) 80px}.jack{font-size:.8rem;height:42px}.socket img{width:32px}}
-
-/* section heads */
-.sec{padding-block:72px}
-.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:28px}
-.sec-head h2{font-size:clamp(2rem,3.4vw,2.9rem)}
-.sec-head p{color:var(--mist);max-width:40em}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:500 .86rem var(--f-sans);color:var(--mist);background:transparent;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;transition:all .15s}
-.chip:hover{color:var(--ivory);border-color:var(--dim)}
-.chip[aria-pressed="true"]{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
-.chip small{font-size:.78rem;opacity:.7;margin-left:4px}
-@media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px);-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}.chip{flex:none}.sec-head{gap:16px}}
-
-/* work: master-detail */
-.work-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
-.index{list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:grid;gap:2px;position:sticky;top:88px}
-.index button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px 1fr;gap:4px 12px;align-items:center;width:100%;padding:11px 12px;border-radius:10px;cursor:pointer;transition:background .15s}
-.index button:hover{background:var(--raise)}
-.index button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-.index .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim);grid-row:span 2}
-.index b{font:500 1.06rem/1.2 var(--f-display)}
-.index span{font-size:.8rem;color:var(--dim);grid-column:2}
-.index button[aria-current="true"]{background:var(--raise)}
-.index button[aria-current="true"] .dot{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px rgba(22,201,182,.2)}
-.index button[hidden]{display:none}
-.index .none{padding:14px;color:var(--mist);font-size:.9rem}
-
-.detail{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.stage{background:radial-gradient(120% 120% at 50% 0%,#174A7A 0%,var(--raise) 45%,var(--panel) 100%);border-bottom:1px solid var(--line)}
-.viewer{height:clamp(230px,38vw,470px);display:flex;align-items:center;justify-content:center;padding:22px 24px 14px}
-.viewer button{all:unset;cursor:zoom-in;display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%;height:100%}
-.viewer button:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:12px}
-.viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 30px 60px -28px rgba(0,0,0,.75)}
-.viewer.phone img{border-radius:22px;border:6px solid var(--ink);box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
-.thumbs{display:flex;gap:10px;justify-content:center;padding:0 24px 18px}
-.thumbs button{all:unset;cursor:pointer;width:84px;height:54px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:#fff;opacity:.6;transition:opacity .15s,border-color .15s}
-.thumbs button.ph{width:40px}
-.thumbs button:hover{opacity:.9}
-.thumbs button[aria-pressed="true"]{border-color:var(--teal);opacity:1}
-.thumbs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.thumbs img{width:100%;height:100%;object-fit:cover;object-position:top}
-.body{padding:26px 28px 28px;display:grid;gap:14px}
-.body .client{font-size:.88rem;color:var(--teal)}
-.body h3{font-size:clamp(1.8rem,3vw,2.5rem)}
-.body .pitch{font-size:1.1rem;color:var(--ivory);max-width:44em}
-.hl{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.hl li{font-size:.92rem;color:var(--mist);padding-top:12px;border-top:1px solid var(--line)}
-.caps{display:flex;flex-wrap:wrap;gap:6px}
-.caps span{font-size:.78rem;color:var(--teal-hi);background:rgba(22,201,182,.1);border-radius:999px;padding:4px 10px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
-.actions .step{margin-left:auto;display:flex;gap:6px}
-.actions .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ivory);font-size:1.1rem;cursor:pointer}
-.actions .step button:hover{border-color:var(--teal)}
-.more{border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px}
-.more[hidden]{display:none}
-.more h4{font:600 .9rem var(--f-sans);color:var(--ivory);margin:0 0 6px}
-.more p,.more li{font-size:.92rem;color:var(--mist)}
-.more ul{margin:0;padding-left:18px;display:grid;gap:6px}
-.more .stand{grid-column:1/-1;background:var(--raise);border-radius:12px;padding:16px 18px}
-.more .stand p{color:var(--ivory)}
-.tech{display:flex;flex-wrap:wrap;gap:6px}
-.tech span{font-size:.78rem;color:var(--mist);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
-@media (max-width:1000px){.work-grid{grid-template-columns:1fr}.index{position:static;display:flex;overflow-x:auto;gap:4px;scrollbar-width:thin}.index li{flex:none}.index button{grid-template-columns:10px auto;padding:9px 12px;white-space:nowrap}.index span{display:none}.index .dot{grid-row:auto}}
-@media (max-width:640px){.sec{padding-block:52px}.viewer{padding:16px 14px 10px;height:clamp(220px,62vw,320px)}.thumbs{padding:0 14px 14px}.body h3{font-size:1.8rem}.body .pitch{font-size:1rem}.actions .btn{flex:1 1 auto}.body{padding:20px 18px 22px}.hl{grid-template-columns:1fr;gap:10px}.more{grid-template-columns:1fr}.actions .step{margin-left:0}}
-
-/* automations */
-.auto{background:var(--ink);border-block:1px solid var(--line)}
-.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.acard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;transition:border-color .2s}
-.acard:hover{border-color:#2E6496}
-.acard[hidden]{display:none}
-.pic{all:unset;box-sizing:border-box;cursor:zoom-in;position:relative;display:block;aspect-ratio:16/10;background:linear-gradient(160deg,#E9F0F6,#F4F7FA);border-bottom:1px solid var(--line);overflow:hidden}
-.pic:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
-.pic>img{display:block;width:100%;height:100%;object-fit:cover}
-.pic.contain>img{object-fit:contain;padding:12px}
-.pic.phone{display:flex;align-items:flex-end;justify-content:center}
-.pic.phone>img{width:auto;height:92%;object-fit:contain;border:5px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0}
-.pic .badge{position:absolute;bottom:10px;left:10px;font-size:.7rem;font-weight:600;border-radius:999px;padding:3px 9px;background:rgba(4,26,46,.78);color:var(--ivory)}
-.pic .badge.live{background:var(--teal);color:var(--ink)}
-.acard .in{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
-.acard .cat{font-size:.75rem;color:var(--dim)}
-.acard b{font:500 1.1rem/1.25 var(--f-display)}
-.acard p{font-size:.88rem;color:var(--mist)}
-.acard a{color:var(--teal-hi);font-weight:600;font-size:.88rem;text-underline-offset:3px;margin-top:2px}
-@media (max-width:1200px){.agrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:560px){.agrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px;scrollbar-width:none}.agrid::-webkit-scrollbar{display:none}.acard{flex:0 0 84%;scroll-snap-align:center}}
-.swipe{display:none;font-size:.85rem;color:var(--dim);margin:-14px 0 14px}
-@media (max-width:560px){.swipe{display:block}}
-
-/* closing */
-.close-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:start}
-.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 12px}
-.steps li::before{content:counter(s);grid-row:span 2;font:500 1.6rem/1 var(--f-display);color:var(--teal)}
-.steps b{font-weight:600}
-.steps span{font-size:.92rem;color:var(--mist)}
-.contact{background:var(--ivory);color:var(--text);border-radius:18px;padding:30px;display:grid;gap:14px}
-.contact h3{font-size:2rem}
-.contact p{color:var(--muted)}
-.mailrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:14px;border-top:1px solid #DCE4EC}
-.mail{font-weight:600;font-size:1.1rem;color:var(--navy);text-decoration:none;overflow-wrap:anywhere}
-.mail:hover{color:#0A7268}
-.copy{font:500 .85rem var(--f-sans);border:1px solid #DCE4EC;background:#fff;color:var(--text);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
-.contact .btn-teal{justify-self:start}
-@media (max-width:900px){.close-grid{grid-template-columns:1fr;gap:36px}.steps{grid-template-columns:1fr}.contact{padding:24px}.contact h3{font-size:1.6rem}}
-footer{border-top:1px solid var(--line);background:var(--ink)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:22px;font-size:.88rem;color:var(--dim)}
-footer .brand{font-size:1rem;color:var(--ivory)}
-footer .brand img{width:24px}
-
-/* lightbox */
-.lb{position:fixed;inset:0;z-index:50;background:rgba(2,12,22,.9);display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
-.lb img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
-.lb button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px))}
-</style>
+<link rel="stylesheet" href="/site.css">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -218,7 +30,7 @@ footer .brand img{width:24px}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><img src="/logo.webp" alt="" width="274" height="220">Switchboard</a>
-    <nav aria-label="Sections"><a href="#work">Work</a><a href="#automations">Automations</a><a href="#process">How we work</a></nav>
+    <nav aria-label="Sections"><a href="#work">Work</a><a href="#automations">Automations</a><a href="/clients">Clients</a><a href="#process">How we work</a></nav>
     <a class="btn btn-teal" href="#contact">Book a call</a>
   </div>
 </header>
@@ -248,6 +60,156 @@ footer .brand img{width:24px}
         </div>
         <p class="panel-foot">Select a line to see the projects behind it.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="Our clients">
+    <div class="wrap proof-top"><b>Our clients</b><a href="/clients">See all clients &rarr;</a></div>
+    <div class="marquee">
+      <ul class="track">
+      <li class="logo"><img src="/clients/bank-alfalah.webp" alt="Bank Alfalah" width="226" height="131" decoding="async"></li>
+      <li class="logo"><img src="/clients/bank-alfalah-islamic.webp" alt="Bank Alfalah Islamic" width="345" height="93" decoding="async"></li>
+      <li class="logo"><img src="/clients/faysal-bank.webp" alt="Faysal Bank" width="275" height="86" decoding="async"></li>
+      <li class="logo"><img src="/clients/faysal-bank-barkat.webp" alt="Faysal Bank Barkat" width="274" height="101" decoding="async"></li>
+      <li class="logo"><img src="/clients/meezan-bank.webp" alt="Meezan Bank" width="360" height="116" decoding="async"></li>
+      <li class="logo name" title="Habib Metropolitan Bank"><span>Habib Metropolitan Bank</span></li>
+      <li class="logo name" title="First Habib Modaraba"><span>First Habib Modaraba</span></li>
+      <li class="logo"><img src="/clients/sindh-bank.webp" alt="Sindh Bank" width="293" height="103" decoding="async"></li>
+      <li class="logo"><img src="/clients/dubai-islamic-bank.webp" alt="Dubai Islamic Bank" width="194" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/burj-bank.webp" alt="Burj Bank" width="212" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/askari-bank.webp" alt="Askari Bank" width="360" height="76" decoding="async"></li>
+      <li class="logo"><img src="/clients/apna-microfinance-bank.webp" alt="Apna Microfinance Bank" width="360" height="101" decoding="async"></li>
+      <li class="logo"><img src="/clients/pak-libya.webp" alt="Pak Libya" width="203" height="140" decoding="async"></li>
+      <li class="logo name" title="Payvay"><span>Payvay</span></li>
+      <li class="logo"><img src="/clients/askari-insurance.webp" alt="Askari Insurance" width="253" height="118" decoding="async"></li>
+      <li class="logo"><img src="/clients/pak-qatar-takaful.webp" alt="Pak-Qatar Takaful" width="141" height="140" decoding="async"></li>
+      <li class="logo name" title="PSO"><span>PSO</span></li>
+      <li class="logo name" title="Abbott"><span>Abbott</span></li>
+      <li class="logo name" title="FrieslandCampina"><span>FrieslandCampina</span></li>
+      <li class="logo name" title="MNP"><span>MNP</span></li>
+      <li class="logo"><img src="/clients/bayer.webp" alt="Bayer" width="138" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/novartis.webp" alt="Novartis" width="263" height="58" decoding="async"></li>
+      <li class="logo"><img src="/clients/searle.webp" alt="Searle" width="222" height="57" decoding="async"></li>
+      <li class="logo"><img src="/clients/biocare.webp" alt="Biocare Pharmaceutical" width="198" height="115" decoding="async"></li>
+      <li class="logo"><img src="/clients/mmq-diagnostic.webp" alt="MMQ Diagnostic" width="153" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/unilever.webp" alt="Unilever" width="129" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/pepsi-cola-international.webp" alt="Pepsi-Cola International" width="102" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/tetra-pak.webp" alt="Tetra Pak" width="139" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/national.webp" alt="National Foods" width="258" height="132" decoding="async"></li>
+      <li class="logo"><img src="/clients/essity.webp" alt="Essity" width="256" height="75" decoding="async"></li>
+      <li class="logo"><img src="/clients/pure-foods.webp" alt="Pure Foods" width="232" height="132" decoding="async"></li>
+      <li class="logo"><img src="/clients/dawn-foods.webp" alt="Dawn Foods" width="167" height="126" decoding="async"></li>
+      <li class="logo"><img src="/clients/data-foods.webp" alt="Data Foods" width="93" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/nutrico-moringa.webp" alt="Nutrico Moringa" width="241" height="36" decoding="async"></li>
+      <li class="logo"><img src="/clients/eni.webp" alt="Eni" width="223" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/ke.webp" alt="K-Electric" width="241" height="113" decoding="async"></li>
+      <li class="logo"><img src="/clients/city-petroleum.webp" alt="City Petroleum" width="339" height="74" decoding="async"></li>
+      <li class="logo"><img src="/clients/universal-petroleum.webp" alt="Universal Petroleum" width="332" height="138" decoding="async"></li>
+      <li class="logo"><img src="/clients/geo.webp" alt="Geo" width="127" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/hum-network.webp" alt="HUM Network" width="184" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/metro-one.webp" alt="Metro One" width="340" height="107" decoding="async"></li>
+      <li class="logo"><img src="/clients/wateen.webp" alt="Wateen" width="186" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/kpmg.webp" alt="KPMG" width="263" height="108" decoding="async"></li>
+      <li class="logo"><img src="/clients/dhl.webp" alt="DHL" width="258" height="71" decoding="async"></li>
+      <li class="logo"><img src="/clients/call-courier.webp" alt="Call Courier" width="226" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/cns.webp" alt="CNS" width="222" height="106" decoding="async"></li>
+      <li class="logo"><img src="/clients/akzonobel.webp" alt="AkzoNobel" width="223" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/allied-paint.webp" alt="Allied Paint Industries" width="360" height="74" decoding="async"></li>
+      <li class="logo"><img src="/clients/diamond-paints.webp" alt="Diamond Paints" width="232" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/sika.webp" alt="Sika" width="123" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/atlas-honda.webp" alt="Atlas Honda" width="152" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/paragon.webp" alt="Paragon Constructors" width="330" height="115" decoding="async"></li>
+      <li class="logo"><img src="/clients/sheikh-plastic-industries.webp" alt="Sheikh Plastic Industries" width="140" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/mumtaz-packages.webp" alt="Mumtaz Packages" width="202" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/mp-industries.webp" alt="MP Industries" width="214" height="119" decoding="async"></li>
+      <li class="logo"><img src="/clients/style-styrofoam.webp" alt="Style Styrofoam" width="252" height="99" decoding="async"></li>
+      <li class="logo"><img src="/clients/khaadi.webp" alt="Khaadi" width="195" height="129" decoding="async"></li>
+      <li class="logo"><img src="/clients/sapphire.webp" alt="Sapphire" width="209" height="120" decoding="async"></li>
+      <li class="logo"><img src="/clients/maria-b.webp" alt="Maria.B." width="219" height="46" decoding="async"></li>
+      <li class="logo"><img src="/clients/banu-mukhtar.webp" alt="Banu Mukhtar" width="247" height="86" decoding="async"></li>
+      <li class="logo"><img src="/clients/hyper-mall.webp" alt="Hyper Mall" width="90" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/global-brands-marketing.webp" alt="Global Brands Marketing" width="360" height="61" decoding="async"></li>
+      <li class="logo"><img src="/clients/mgi-maryam-group.webp" alt="MGI Maryam Group" width="179" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/rathore-group.webp" alt="Rathore Group" width="124" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/sinker-seeds.webp" alt="Sinker Seeds" width="165" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/zsc.webp" alt="ZSC" width="150" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/deinfa.webp" alt="DEINFA" width="222" height="58" decoding="async"></li>
+      <li class="logo"><img src="/clients/inovative.webp" alt="Inovative" width="277" height="123" decoding="async"></li>
+      <li class="logo"><img src="/clients/sprintex.webp" alt="Sprintex" width="291" height="82" decoding="async"></li>
+      <li class="logo"><img src="/clients/premier.webp" alt="Premier" width="231" height="140" decoding="async"></li>
+      </ul>
+      <ul class="track" aria-hidden="true">
+      <li class="logo"><img src="/clients/bank-alfalah.webp" alt="" width="226" height="131" decoding="async"></li>
+      <li class="logo"><img src="/clients/bank-alfalah-islamic.webp" alt="" width="345" height="93" decoding="async"></li>
+      <li class="logo"><img src="/clients/faysal-bank.webp" alt="" width="275" height="86" decoding="async"></li>
+      <li class="logo"><img src="/clients/faysal-bank-barkat.webp" alt="" width="274" height="101" decoding="async"></li>
+      <li class="logo"><img src="/clients/meezan-bank.webp" alt="" width="360" height="116" decoding="async"></li>
+      <li class="logo name" data-t="Habib Metropolitan Bank"><span>Habib Metropolitan Bank</span></li>
+      <li class="logo name" data-t="First Habib Modaraba"><span>First Habib Modaraba</span></li>
+      <li class="logo"><img src="/clients/sindh-bank.webp" alt="" width="293" height="103" decoding="async"></li>
+      <li class="logo"><img src="/clients/dubai-islamic-bank.webp" alt="" width="194" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/burj-bank.webp" alt="" width="212" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/askari-bank.webp" alt="" width="360" height="76" decoding="async"></li>
+      <li class="logo"><img src="/clients/apna-microfinance-bank.webp" alt="" width="360" height="101" decoding="async"></li>
+      <li class="logo"><img src="/clients/pak-libya.webp" alt="" width="203" height="140" decoding="async"></li>
+      <li class="logo name" data-t="Payvay"><span>Payvay</span></li>
+      <li class="logo"><img src="/clients/askari-insurance.webp" alt="" width="253" height="118" decoding="async"></li>
+      <li class="logo"><img src="/clients/pak-qatar-takaful.webp" alt="" width="141" height="140" decoding="async"></li>
+      <li class="logo name" data-t="PSO"><span>PSO</span></li>
+      <li class="logo name" data-t="Abbott"><span>Abbott</span></li>
+      <li class="logo name" data-t="FrieslandCampina"><span>FrieslandCampina</span></li>
+      <li class="logo name" data-t="MNP"><span>MNP</span></li>
+      <li class="logo"><img src="/clients/bayer.webp" alt="" width="138" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/novartis.webp" alt="" width="263" height="58" decoding="async"></li>
+      <li class="logo"><img src="/clients/searle.webp" alt="" width="222" height="57" decoding="async"></li>
+      <li class="logo"><img src="/clients/biocare.webp" alt="" width="198" height="115" decoding="async"></li>
+      <li class="logo"><img src="/clients/mmq-diagnostic.webp" alt="" width="153" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/unilever.webp" alt="" width="129" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/pepsi-cola-international.webp" alt="" width="102" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/tetra-pak.webp" alt="" width="139" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/national.webp" alt="" width="258" height="132" decoding="async"></li>
+      <li class="logo"><img src="/clients/essity.webp" alt="" width="256" height="75" decoding="async"></li>
+      <li class="logo"><img src="/clients/pure-foods.webp" alt="" width="232" height="132" decoding="async"></li>
+      <li class="logo"><img src="/clients/dawn-foods.webp" alt="" width="167" height="126" decoding="async"></li>
+      <li class="logo"><img src="/clients/data-foods.webp" alt="" width="93" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/nutrico-moringa.webp" alt="" width="241" height="36" decoding="async"></li>
+      <li class="logo"><img src="/clients/eni.webp" alt="" width="223" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/ke.webp" alt="" width="241" height="113" decoding="async"></li>
+      <li class="logo"><img src="/clients/city-petroleum.webp" alt="" width="339" height="74" decoding="async"></li>
+      <li class="logo"><img src="/clients/universal-petroleum.webp" alt="" width="332" height="138" decoding="async"></li>
+      <li class="logo"><img src="/clients/geo.webp" alt="" width="127" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/hum-network.webp" alt="" width="184" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/metro-one.webp" alt="" width="340" height="107" decoding="async"></li>
+      <li class="logo"><img src="/clients/wateen.webp" alt="" width="186" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/kpmg.webp" alt="" width="263" height="108" decoding="async"></li>
+      <li class="logo"><img src="/clients/dhl.webp" alt="" width="258" height="71" decoding="async"></li>
+      <li class="logo"><img src="/clients/call-courier.webp" alt="" width="226" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/cns.webp" alt="" width="222" height="106" decoding="async"></li>
+      <li class="logo"><img src="/clients/akzonobel.webp" alt="" width="223" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/allied-paint.webp" alt="" width="360" height="74" decoding="async"></li>
+      <li class="logo"><img src="/clients/diamond-paints.webp" alt="" width="232" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/sika.webp" alt="" width="123" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/atlas-honda.webp" alt="" width="152" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/paragon.webp" alt="" width="330" height="115" decoding="async"></li>
+      <li class="logo"><img src="/clients/sheikh-plastic-industries.webp" alt="" width="140" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/mumtaz-packages.webp" alt="" width="202" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/mp-industries.webp" alt="" width="214" height="119" decoding="async"></li>
+      <li class="logo"><img src="/clients/style-styrofoam.webp" alt="" width="252" height="99" decoding="async"></li>
+      <li class="logo"><img src="/clients/khaadi.webp" alt="" width="195" height="129" decoding="async"></li>
+      <li class="logo"><img src="/clients/sapphire.webp" alt="" width="209" height="120" decoding="async"></li>
+      <li class="logo"><img src="/clients/maria-b.webp" alt="" width="219" height="46" decoding="async"></li>
+      <li class="logo"><img src="/clients/banu-mukhtar.webp" alt="" width="247" height="86" decoding="async"></li>
+      <li class="logo"><img src="/clients/hyper-mall.webp" alt="" width="90" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/global-brands-marketing.webp" alt="" width="360" height="61" decoding="async"></li>
+      <li class="logo"><img src="/clients/mgi-maryam-group.webp" alt="" width="179" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/rathore-group.webp" alt="" width="124" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/sinker-seeds.webp" alt="" width="165" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/zsc.webp" alt="" width="150" height="140" decoding="async"></li>
+      <li class="logo"><img src="/clients/deinfa.webp" alt="" width="222" height="58" decoding="async"></li>
+      <li class="logo"><img src="/clients/inovative.webp" alt="" width="277" height="123" decoding="async"></li>
+      <li class="logo"><img src="/clients/sprintex.webp" alt="" width="291" height="82" decoding="async"></li>
+      <li class="logo"><img src="/clients/premier.webp" alt="" width="231" height="140" decoding="async"></li>
+      </ul>
     </div>
   </section>
 
