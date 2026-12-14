@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Switchboard Portfolio</title>
+<meta name="description" content="Switchboard designs and builds custom ERPs, operations software, mobile apps and AI automations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one navy "control room". Hero with the patch panel, then a master-detail work index
+   (one project open at a time), a filterable automation grid, and a closing band with process + contact.
+   Single committed dark look for every viewer. */
+:root{
+  --ink:#041A2E; --navy:#072643; --panel:#0A2F52; --raise:#0F3A63; --line:#1D4A75;
+  --ivory:#F3F6F8; --mist:#A9BCCF; --dim:#8BA2BA;
+  --teal:#16C9B6; --teal-hi:#4FE0CF;
+  --paper:#F4F7FA; --text:#0B1B2E; --muted:#4A6077;
+  --f-display:"Newsreader", "Iowan Old Style", Georgia, serif;
+  --f-sans:"Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --wrap:1240px; --r:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--navy);color:var(--ivory);font:16px/1.55 var(--f-sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 .95rem var(--f-sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.btn-teal{background:var(--teal);color:var(--ink)}
+.btn-teal:hover{background:var(--teal-hi)}
+.btn-line{border-color:var(--line);color:var(--ivory);background:transparent}
+.btn-line:hover{border-color:var(--teal)}
+.muted{color:var(--mist)}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(4,26,46,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 1.15rem var(--f-sans);letter-spacing:-.01em}
+.brand img{width:32px;height:auto;display:block}
+.top nav{display:flex;gap:26px;margin-left:auto;font-size:.93rem}
+.top nav a{text-decoration:none;color:var(--mist)}
+.top nav a:hover{color:var(--ivory)}
+.top .btn{min-height:40px;padding:0 18px}
+@media (max-width:760px){.top nav{display:none}.top .btn{margin-left:auto}}
+
+/* hero */
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(22,201,182,.10),transparent 60%),var(--ink);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-block:64px 56px}
+.hero h1{font-size:clamp(2.5rem,5.2vw,4.4rem)}
+.lede{margin-top:20px;font-size:1.12rem;color:var(--mist);max-width:36em}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:40px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.facts div{display:grid;gap:2px}
+.facts b{font:500 2.2rem/1 var(--f-display);color:var(--ivory)}
+.facts span{font-size:.88rem;color:var(--mist)}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px;padding-block:44px}}
+@media (max-width:480px){.facts{gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}.facts b{font-size:1.8rem}.facts span{font-size:.78rem}.ctas .btn{flex:1 1 auto}.hero h1{font-size:2.3rem}.lede{font-size:1rem}}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel-head{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--mist);margin-bottom:10px}
+.panel-head b{color:var(--teal);font-weight:500}
+.patch{display:grid;grid-template-columns:auto minmax(40px,1fr) 104px}
+.jacks{display:grid;grid-template-rows:repeat(6,1fr)}
+.jack{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:46px;font:500 .9rem var(--f-sans);color:var(--ivory);background:none;border:0;padding:0;cursor:pointer;text-align:right}
+.jack .dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--dim);background:var(--ink);flex:none;transition:all .3s}
+.jack.on .dot{border-color:var(--teal);background:var(--teal);box-shadow:0 0 0 4px rgba(22,201,182,.18)}
+.jack:hover .lbl{color:var(--teal-hi)}
+.cables{position:relative}
+.cables svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cables path{fill:none;stroke:#3A5F86;stroke-width:2.4;vector-effect:non-scaling-stroke;transition:stroke .45s}
+.cables path.on{stroke:var(--teal)}
+.socket{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--dim);border-radius:12px;margin-block:6px;padding:8px;text-align:center;font-size:.8rem;color:var(--mist);transition:border-color .4s}
+.socket.on{border-style:solid;border-color:var(--teal)}
+.socket img{width:42px;height:auto}
+.panel-foot{margin-top:8px;font-size:.83rem;color:var(--dim)}
+@media (max-width:480px){.patch{grid-template-columns:auto minmax(24px,1fr) 80px}.jack{font-size:.8rem;height:42px}.socket img{width:32px}}
+
+/* section heads */
+.sec{padding-block:72px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(2rem,3.4vw,2.9rem)}
+.sec-head p{color:var(--mist);max-width:40em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .86rem var(--f-sans);color:var(--mist);background:transparent;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;transition:all .15s}
+.chip:hover{color:var(--ivory);border-color:var(--dim)}
+.chip[aria-pressed="true"]{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
+.chip small{font-size:.78rem;opacity:.7;margin-left:4px}
+@media (max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;width:calc(100% + 40px);-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}.chip{flex:none}.sec-head{gap:16px}}
+
+/* work: master-detail */
+.work-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.index{list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:grid;gap:2px;position:sticky;top:88px}
+.index button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:14px 1fr;gap:4px 12px;align-items:center;width:100%;padding:11px 12px;border-radius:10px;cursor:pointer;transition:background .15s}
+.index button:hover{background:var(--raise)}
+.index button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.index .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim);grid-row:span 2}
+.index b{font:500 1.06rem/1.2 var(--f-display)}
+.index span{font-size:.8rem;color:var(--dim);grid-column:2}
+.index button[aria-current="true"]{background:var(--raise)}
+.index button[aria-current="true"] .dot{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 3px rgba(22,201,182,.2)}
+.index button[hidden]{display:none}
+.index .none{padding:14px;color:var(--mist);font-size:.9rem}
+
+.detail{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stage{background:radial-gradient(120% 120% at 50% 0%,#174A7A 0%,var(--raise) 45%,var(--panel) 100%);border-bottom:1px solid var(--line)}
+.viewer{height:clamp(230px,38vw,470px);display:flex;align-items:center;justify-content:center;padding:22px 24px 14px}
+.viewer button{all:unset;cursor:zoom-in;display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%;height:100%}
+.viewer button:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:12px}
+.viewer img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;background:#fff;box-shadow:0 30px 60px -28px rgba(0,0,0,.75)}
+.viewer.phone img{border-radius:22px;border:6px solid var(--ink);box-shadow:0 30px 60px -24px rgba(0,0,0,.8)}
+.thumbs{display:flex;gap:10px;justify-content:center;padding:0 24px 18px}
+.thumbs button{all:unset;cursor:pointer;width:84px;height:54px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:#fff;opacity:.6;transition:opacity .15s,border-color .15s}
+.thumbs button.ph{width:40px}
+.thumbs button:hover{opacity:.9}
+.thumbs button[aria-pressed="true"]{border-color:var(--teal);opacity:1}
+.thumbs button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.thumbs img{width:100%;height:100%;object-fit:cover;object-position:top}
+.body{padding:26px 28px 28px;display:grid;gap:14px}
+.body .client{font-size:.88rem;color:var(--teal)}
+.body h3{font-size:clamp(1.8rem,3vw,2.5rem)}
+.body .pitch{font-size:1.1rem;color:var(--ivory);max-width:44em}
+.hl{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.hl li{font-size:.92rem;color:var(--mist);padding-top:12px;border-top:1px solid var(--line)}
+.caps{display:flex;flex-wrap:wrap;gap:6px}
+.caps span{font-size:.78rem;color:var(--teal-hi);background:rgba(22,201,182,.1);border-radius:999px;padding:4px 10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
+.actions .step{margin-left:auto;display:flex;gap:6px}
+.actions .step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ivory);font-size:1.1rem;cursor:pointer}
+.actions .step button:hover{border-color:var(--teal)}
+.more{border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px}
+.more[hidden]{display:none}
+.more h4{font:600 .9rem var(--f-sans);color:var(--ivory);margin:0 0 6px}
+.more p,.more li{font-size:.92rem;color:var(--mist)}
+.more ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.more .stand{grid-column:1/-1;background:var(--raise);border-radius:12px;padding:16px 18px}
+.more .stand p{color:var(--ivory)}
+.tech{display:flex;flex-wrap:wrap;gap:6px}
+.tech span{font-size:.78rem;color:var(--mist);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+@media (max-width:1000px){.work-grid{grid-template-columns:1fr}.index{position:static;display:flex;overflow-x:auto;gap:4px;scrollbar-width:thin}.index li{flex:none}.index button{grid-template-columns:10px auto;padding:9px 12px;white-space:nowrap}.index span{display:none}.index .dot{grid-row:auto}}
+@media (max-width:640px){.sec{padding-block:52px}.viewer{padding:16px 14px 10px;height:clamp(220px,62vw,320px)}.thumbs{padding:0 14px 14px}.body h3{font-size:1.8rem}.body .pitch{font-size:1rem}.actions .btn{flex:1 1 auto}.body{padding:20px 18px 22px}.hl{grid-template-columns:1fr;gap:10px}.more{grid-template-columns:1fr}.actions .step{margin-left:0}}
+
+/* automations */
+.auto{background:var(--ink);border-block:1px solid var(--line)}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;transition:border-color .2s}
+.acard:hover{border-color:#2E6496}
+.acard[hidden]{display:none}
+.pic{all:unset;box-sizing:border-box;cursor:zoom-in;position:relative;display:block;aspect-ratio:16/10;background:linear-gradient(160deg,#E9F0F6,#F4F7FA);border-bottom:1px solid var(--line);overflow:hidden}
+.pic:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.pic>img{display:block;width:100%;height:100%;object-fit:cover}
+.pic.contain>img{object-fit:contain;padding:12px}
+.pic.phone{display:flex;align-items:flex-end;justify-content:center}
+.pic.phone>img{width:auto;height:92%;object-fit:contain;border:5px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0}
+.pic .badge{position:absolute;bottom:10px;left:10px;font-size:.7rem;font-weight:600;border-radius:999px;padding:3px 9px;background:rgba(4,26,46,.78);color:var(--ivory)}
+.pic .badge.live{background:var(--teal);color:var(--ink)}
+.acard .in{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
+.acard .cat{font-size:.75rem;color:var(--dim)}
+.acard b{font:500 1.1rem/1.25 var(--f-display)}
+.acard p{font-size:.88rem;color:var(--mist)}
+.acard a{color:var(--teal-hi);font-weight:600;font-size:.88rem;text-underline-offset:3px;margin-top:2px}
+@media (max-width:1200px){.agrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.agrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 8px;scrollbar-width:none}.agrid::-webkit-scrollbar{display:none}.acard{flex:0 0 84%;scroll-snap-align:center}}
+.swipe{display:none;font-size:.85rem;color:var(--dim);margin:-14px 0 14px}
+@media (max-width:560px){.swipe{display:block}}
+
+/* closing */
+.close-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:start}
+.steps{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:4px 12px}
+.steps li::before{content:counter(s);grid-row:span 2;font:500 1.6rem/1 var(--f-display);color:var(--teal)}
+.steps b{font-weight:600}
+.steps span{font-size:.92rem;color:var(--mist)}
+.contact{background:var(--ivory);color:var(--text);border-radius:18px;padding:30px;display:grid;gap:14px}
+.contact h3{font-size:2rem}
+.contact p{color:var(--muted)}
+.mailrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:14px;border-top:1px solid #DCE4EC}
+.mail{font-weight:600;font-size:1.1rem;color:var(--navy);text-decoration:none;overflow-wrap:anywhere}
+.mail:hover{color:#0A7268}
+.copy{font:500 .85rem var(--f-sans);border:1px solid #DCE4EC;background:#fff;color:var(--text);border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
+.contact .btn-teal{justify-self:start}
+@media (max-width:900px){.close-grid{grid-template-columns:1fr;gap:36px}.steps{grid-template-columns:1fr}.contact{padding:24px}.contact h3{font-size:1.6rem}}
+footer{border-top:1px solid var(--line);background:var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:22px;font-size:.88rem;color:var(--dim)}
+footer .brand{font-size:1rem;color:var(--ivory)}
+footer .brand img{width:24px}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(2,12,22,.9);display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
+.lb button{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#072643">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Switchboard">
+<meta property="og:title" content="Switchboard: we build the systems that run your business">
+<meta property="og:description" content="Custom ERPs, operations portals and mobile apps, with approvals, audit trails and field tools your team will actually use.">
+<meta property="og:url" content="https://switchboard-portfolio.vercel.app/">
+<meta property="og:image" content="https://switchboard-portfolio.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://switchboard-portfolio.vercel.app/og.png">
+<link rel="preload" as="image" href="shots/nori-1-desktop.webp">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="/logo.webp" alt="" width="274" height="220">Switchboard</a>
+    <nav aria-label="Sections"><a href="#work">Work</a><a href="#automations">Automations</a><a href="#process">How we work</a></nav>
+    <a class="btn btn-teal" href="#contact">Book a call</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>We build the systems that run your business.</h1>
+        <p class="lede">Switchboard designs and builds custom ERPs, operations software, mobile apps and AI automations, with the approvals, audit trails and field tools your teams rely on every day.</p>
+        <div class="ctas">
+          <a class="btn btn-teal" href="#contact">Book a 30-minute call</a>
+          <a class="btn btn-line" href="#work">See the work</a>
+        </div>
+        <div class="facts">
+          <div><b>10</b><span>products built</span></div>
+          <div><b>22</b><span>AI automations</span></div>
+          <div><b>9</b><span>industries served</span></div>
+        </div>
+      </div>
+      <div class="panel" aria-label="Capabilities">
+        <div class="panel-head"><span>Capabilities</span><b id="liveCount">0 of 6 connected</b></div>
+        <div class="patch">
+          <div class="jacks" id="jacks"></div>
+          <div class="cables" aria-hidden="true"><svg viewBox="0 0 100 600" preserveAspectRatio="none" id="cableSvg"></svg></div>
+          <div class="socket" id="socket"><img src="/logo.webp" alt="" width="274" height="220"><span>Your business</span></div>
+        </div>
+        <p class="panel-foot">Select a line to see the projects behind it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Selected work</h2>
+        <div class="chips" id="capChips" role="group" aria-label="Filter by capability"></div>
+      </div>
+      <div class="work-grid">
+        <ul class="index" id="index" aria-label="Projects"></ul>
+        <article class="detail" id="detail" aria-live="polite"></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec auto" id="automations">
+    <div class="wrap">
+      <div class="sec-head">
+        <div style="display:grid;gap:12px">
+          <h2>22 AI automations that run the busywork</h2>
+          <p>Agents and workflows that take repetitive work out of finance, sales, HR and operations, inside the tools teams already use: Gmail, Slack, Google Sheets and Airtable.</p>
+        </div>
+        <div class="chips" id="autoChips" role="group" aria-label="Filter automations"></div>
+      </div>
+      <p class="swipe">Swipe to see more</p>
+      <div class="agrid" id="agrid"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="process">
+    <div class="wrap close-grid">
+      <div>
+        <h2 style="font-size:clamp(2rem,3.4vw,2.9rem)">How we work</h2>
+        <ol class="steps">
+          <li><b>Map the workflow</b><span>We sit with the people who do the work and find where data is copied, lost or taken on trust.</span></li>
+          <li><b>Set the rules</b><span>Roles, approvals and checks are agreed before a single screen is designed.</span></li>
+          <li><b>Build in short releases</b><span>Working software every few weeks, tested on the devices your staff actually use.</span></li>
+          <li><b>Launch and support</b><span>Onboarding in your team's language, and the same people on call after go-live.</span></li>
+        </ol>
+      </div>
+      <div class="contact" id="contact">
+        <h3>Which line should we connect first?</h3>
+        <p>Tell us where your team retypes data, waits on approvals or loses track of stock and orders. In 30 minutes we'll walk you through a system like yours.</p>
+        <div class="mailrow"><a class="mail" href="mailto:dev@gettingswitchboard.com">dev@gettingswitchboard.com</a><button type="button" class="copy" id="copyEmail">Copy</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/logo.webp" alt="" width="274" height="220">Switchboard</span>
+    <span>Custom ERPs, operations software, mobile apps and AI automations. Screens use demo data.</span>
+  </div>
+</footer>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged screenshot"><button type="button" class="btn btn-teal" id="lbClose">Close</button><img id="lbImg" alt=""></div>
+
+<script>
+(function(){
+var PROJECTS=[{"id": "workzap", "caps": [0, 1, 2, 3, 4], "short": "Workzap", "client": "Retail operations for shops and chains", "title": "Workzap: nori and pi", "pitch": "nori gives shop owners one short morning read of sales, cash and stock across every shop. pi, a WhatsApp agent, turns the problems they describe into a solution document and a quote.", "problem": "Owners of multi-shop chains can't watch every shop every day. Sales, cash, stock and shop checks sit in separate tills, spreadsheets and accounts, so a slipping shop, leaking discounts or stuck stock show up weeks too late.", "built": ["A War Room page each morning that picks out what needs the owner today, with every figure checked against the business's own system", "24 modules across stores, stock and planning, finance, people, customers and marketing, and oversight", "Daily stock counts and store walks done by phone with photos and location, and stock transfers flagged when they get stuck", "Cash counted against cash banked, and till discounts compared with head-office markdowns, shop by shop", "Customers and loyalty by phone number, online orders next to the shops, and a sales CRM", "Runs beside the existing till and accounts, reading CSV, Excel or Google Sheets, under each business's own logo, colours and domain", "pi, a WhatsApp agent that says it is an AI in its first message, notes each problem and sorts them"], "standout": "Numbers that disagree are flagged before anyone reads them. The War Room checks sales against the stock ledger, cash against deposits, deposits against the bank and card sales against batches, so the owner knows which figures to trust.", "tags": ["Web app", "WhatsApp agent", "AI assistant", "White-label", "CSV / Excel / Sheets import"], "shots": [{"src": "shots/nori-1-desktop.webp", "alt": "nori War Room showing numbers that disagree, shops needing attention, cash short at the last count and demands waiting on the warehouse", "w": 1200, "h": 642}, {"src": "shots/nori-2-desktop.webp", "alt": "nori Returns and Discounts comparing head-office markdowns with discounts applied at the till, and loyalty redeemed", "w": 1200, "h": 642}], "kind": "desk", "link": ["https://workzap.ai/", "Visit workzap.ai"]}, {"id": "taskmgr", "caps": [0, 1, 3], "short": "Task Manager", "client": "Our own product, built into the group HR portal", "title": "Switchboard Task Manager", "pitch": "A Notion-style task manager for a group of companies: every task, owner and deadline in one place, with each person seeing exactly what they should.", "problem": "Work across five companies was tracked in meetings, chats and spreadsheets. Nobody could see at a glance what was late, who owned it, or which company was falling behind, and finished work had no proof attached.", "built": ["A home page per person: what is done, in progress, late and not started, plus what needs their decision today", "Table, board, calendar and list views of the same tasks, with filters by company, department, person and status", "Views by role: the owner sees the whole group, heads see their department, staff see their own work", "A side panel for each task with sub-tasks, comments, @mentions and a full change history", "Quick add in plain words, such as &ldquo;Send report @Ayesha #FIN fri&rdquo;, which sets the owner, department and due date", "Cross-department requests, recurring templates for onboarding, payroll and payments, and an inbox of notifications", "A task can only be marked done with a proof link, and late work turns red automatically"], "standout": "Done means proven. A task can only close with a link to the evidence, every change is recorded with who made it and when, and progress rolls up from person to department to company.", "tags": ["Web app", "Role-based access", "Board, table &amp; calendar", "Notifications", "Mobile layout"], "shots": [{"src": "shots/tm-1-desktop.webp", "alt": "Task manager home showing done, in progress, late and not started counts, people and company progress", "w": 1200, "h": 750}, {"src": "shots/tm-2-desktop.webp", "alt": "Task board with columns for open, next, claimed, part done and built", "w": 1200, "h": 750}], "kind": "desk", "link": null}, {"id": "fuel", "caps": [0, 1, 2, 3, 4], "short": "Fuel station portal", "client": "A Sindh-based fuel retailer", "title": "Fuel Station Operations Portal", "pitch": "Pump staff photograph and log dispenser meters by phone. Managers approve readings and get daily fuel sales automatically.", "problem": "Meter readings were kept on paper. Mistakes and manipulation were easy, and managers had no quick way to check readings or see petrol and diesel sales across dispensers.", "built": ["Opening and closing readings for every nozzle, each with a required meter photo from the phone camera", "Litres and sales calculated automatically, including meter rollover, test litres and the day's fuel price", "Flags for reused photos, readings that don't match the previous closing, unusual sales and late entries", "Approve, reject or correct for managers, with an audit log and day lock. Corrections never overwrite the original.", "Daily and date-range sales reports, GPS attendance and cash-handover checks", "New pumps onboarded in minutes, with guided tours in English and Urdu"], "standout": "Every reading carries its own evidence: a fingerprinted photo that can't be reused, a check against the previous closing, and a full correction history. A manager can trust a day's sales without standing at the pump.", "tags": ["Node.js", "Express", "SQLite", "Chart.js", "Playwright"], "shots": [{"src": "shots/fuel-1-desktop.webp", "alt": "Manager dashboard with readings waiting for approval, flags and today's fuel totals", "w": 1200, "h": 750}, {"src": "shots/fuel-2-phone.webp", "alt": "Attendant closing-reading form with the meter photo and Urdu helper text", "w": 440, "h": 929}], "kind": "phone", "link": null}, {"id": "beap", "caps": [1, 2, 3], "short": "BEAP Studio", "client": "Our own product for events and brand activations", "title": "BEAP Studio", "pitch": "Operations control for live events: crew, run-of-show, kits, incidents and client proof in one live record.", "problem": "Every live project is a relay of seven handoffs across seven tools: email for the brief, Drive for creative, spreadsheets for production, phone calls for permits, WhatsApp for crew, loose photos on show day and slides for the client report. Management sees the truth after the event, when it is too late to act on it.", "built": ["Project control with briefs, gates, approvals and owners, from templates for activations, conferences, exhibitions and launches", "Crew and vendors join by WhatsApp link or QR code, upload documents, pass the briefing and accept shifts, with no app to install", "A live run-of-show with timed cues, check-in by location and photo, and supervisor validation on the spot", "Uniforms, devices and samples issued and returned with a chain of custody, and any variance named", "Every incident gets an owner and a response clock, and escalates when the clock runs out", "A client view with results against the brief, a timed evidence gallery and a closeout report built from the record"], "standout": "The client sees progress, not the kitchen. Their view shows results against the brief and every photo placed and timed, while staff and cost data stay hidden by design.", "tags": ["Web app", "Mobile web for crew", "Role-based views", "Geo-stamped evidence"], "shots": [{"src": "shots/beap-1-desktop.webp", "alt": "BEAP Studio command screen with readiness, crew confirmed, approvals waiting, gates with owners and an exception rail for a sample festival", "w": 1200, "h": 675}, {"src": "shots/beap-2-desktop.webp", "alt": "BEAP Studio client view with footfall, samples given, an evidence gallery and an automatic closeout report", "w": 1200, "h": 675}], "kind": "desk", "link": ["https://beap.online/", "Visit beap.online"]}, {"id": "taxmunshi", "caps": [0, 1, 2, 3, 4], "short": "TaxMunshi", "client": "Compliance software for tax firms in Pakistan", "title": "TaxMunshi", "pitch": "Runs a tax firm&#39;s compliance month: every client&#39;s filings, document requests, notices and billing, organised around what is due today.", "problem": "A tax practice juggles dozens of companies, each with its own sales tax, withholding and income tax deadlines. Documents arrive late over WhatsApp, deadlines move with FBR circulars, and partners can&#39;t see at a glance what is late, what is ready and who they are waiting on.", "built": ["A Today screen that sorts every open item into overdue, ready to file, due this week, uploads to review and waiting on clients, each with one action", "Payment and return tracked separately for each filing, with the PSID or CPR and the IRIS acknowledgement kept as proof", "A client portal with one lasting link per accountant, in English and Urdu, where documents are uploaded from a phone", "WhatsApp reminders sent from a guided queue, with every message on record", "Deadline rules kept centrally, so an FBR extension reaches every firm at once", "Billing that handles provincial sales tax on services and tax withheld at source", "A separate database for each firm, with an audit trail on every action"], "standout": "Every action records itself. Filing a return, uploading a document or receiving a payment goes through one step that writes the audit log, updates the work queue and queues the client message, so nothing depends on someone remembering.", "tags": ["Laravel", "Livewire", "Multi-tenant", "WhatsApp", "English &amp; Urdu"], "shots": [{"src": "shots/tax-1-desktop.webp", "alt": "TaxMunshi Today screen grouping overdue, ready to file, due this week and review items, with cycle progress and billing", "w": 1200, "h": 750}, {"src": "shots/tax-2-phone.webp", "alt": "Client upload portal on a phone in English and Urdu, with received documents and a missing page flagged", "w": 440, "h": 929}], "kind": "phone", "link": null}, {"id": "awaaz", "caps": [0, 1, 2, 4, 5], "short": "Awaaz", "client": "Paediatric speech therapy, Karachi", "title": "Awaaz", "pitch": "A speech-practice app that listens to Urdu-speaking children at home and keeps their therapists in the loop.", "problem": "Children practise between clinic visits with no feedback, so therapists can't see what happens at home. Case histories and session notes sit on paper, and parents have no structured way to share history or follow progress.", "built": ["Practice attempts recorded on the phone and uploaded only after a parent has given consent", "Live scoring of Urdu sounds and words against reference recordings, shown as gentle feedback and never as a diagnosis", "A practice library of 14 target sounds and 157 items", "A therapist dashboard with caseload, progress log, recording playback and a \"move up a level\" decision panel", "Parent sign-in by phone code, three separate consent choices with nothing pre-ticked, and clinic enrolment by code", "Row-level security, consent-based storage and an audit log, enforced inside the database"], "standout": "Consent is enforced by the database itself, not only by the app. Audio a family hasn't agreed to share cannot reach research or model training, whatever the app code does.", "tags": ["React Native", "Expo", "FastAPI", "PostgreSQL", "Speech scoring"], "shots": [{"src": "shots/awaaz-1-desktop.webp", "alt": "Therapist caseload showing each child's targets, practice this week and alerts", "w": 1200, "h": 750}, {"src": "shots/awaaz-2-phone.webp", "alt": "Child practice screen with live feedback that says Shabash, you said it", "w": 440, "h": 929}], "kind": "phone", "link": null}, {"id": "casedesk", "caps": [1, 2, 3, 5], "short": "Registration case desk", "client": "A vehicle registration firm serving banks and leasing companies", "title": "Registration Case Desk", "pitch": "One case record for every vehicle-registration job, from document capture in the field to excise and billing.", "problem": "Each case moved across four disconnected systems: a rider form, the accounting system, an excise register and manual coordination. The same data was typed in four times, and photo uploads from the field often failed on weak signal.", "built": ["An intake cockpit where coordinators review field captures and link each one to a case", "Automatic flags for missing or expiring documents, such as ID card sides and biometric slips", "Quotes and case IDs joined to sales, receipts and vehicle records in the client's existing accounting system", "An excise register for stage tracking and proof uploads", "Operations, billing, backlog and report dashboards, with nothing typed in twice", "A chain-of-custody log for every authorisation and document upload"], "standout": "The rider app is designed for zero signal. A rider inside a bank can fill in a case and photograph documents, and it saves on the phone and syncs by itself when signal returns, without creating duplicates.", "tags": ["PHP", "MySQL", "React Native", "Offline sync", "GitHub Actions"], "shots": [{"src": "shots/casedesk-1-desktop.webp", "alt": "Intake cockpit with a document warning, photo-read vehicle data and approve controls", "w": 1200, "h": 750}, {"src": "shots/casedesk-2-phone.webp", "alt": "Rider capture form with tagged document photos saved on the phone", "w": 440, "h": 929}], "kind": "phone", "link": null}, {"id": "quote", "caps": [1, 3], "short": "Quote-to-PO ERP", "client": "A Pakistan-based experiential marketing agency", "title": "Quote-to-PO Finance ERP", "pitch": "A finance-led system that takes a client brief to a locked, approved job budget, with no loose spreadsheets.", "problem": "Quotes were built from memory and spreadsheets. Revisions overwrote each other, common costs went missing, discounts were given without sign-off, and work sometimes started on a verbal go-ahead.", "built": ["Structured brief intake with required fields, duplicate detection and a turnaround clock", "Quotes built from activity templates, a rate card and city tiers, with tax and margin calculated automatically", "Approval rules where the person who prepares a number never approves it", "Versioned quotes with line-by-line differences and a negotiation log", "The client's PO matched to one exact quote version before it becomes final", "A locked job order that is the only authority to spend. Later changes go through change orders."], "standout": "Every document is a locked, numbered version linked to the next, from brief to revision to client acceptance to job order. Every rupee spent traces back to an approved line, and Finance only reviews the exceptions.", "tags": ["Web app", "Installable PWA", "PostgreSQL", "Rule-based approvals"], "shots": [{"src": "shots/quote-1-desktop.webp", "alt": "Costing sheet with cost, margin and price per cost head across three cities", "w": 1200, "h": 750}, {"src": "shots/quote-2-desktop.webp", "alt": "Revision history comparing R0, R1 and R2 line by line with the negotiation log", "w": 1200, "h": 750}], "kind": "desk", "link": null}, {"id": "hr", "caps": [0, 1, 3], "short": "Group HR portal", "client": "A group of companies running five businesses", "title": "Group HR &amp; Performance Portal", "pitch": "An HR portal that ties attendance, targets and accountability together across every company in a group.", "problem": "74 job targets and the attendance data lived in different places, so checking performance meant manual work for managers and HR.", "built": ["Attendance pulled straight from biometric devices", "One target model for all 74 job targets: totals, levels, daily checks and milestones, with tolerance and streak rules", "A nightly job that checks everyone against their targets and raises flags", "HR cases and warnings, plus weekly KPI check-ins for line managers", "Reporting lines per company, so one person can report to a different manager in each", "An automatic weekly report pack and role-based dashboards"], "standout": "Flags count proof that is still waiting for review, but scores only count verified proof. Problems surface early, and nobody is scored on unchecked claims.", "tags": ["Next.js", "PostgreSQL", "Drizzle ORM", "Biometric integration"], "shots": [{"src": "shots/hr-1-desktop.webp", "alt": "Group overview with attendance, people on track, revenue against plan and items needing attention", "w": 1200, "h": 750}, {"src": "shots/hr-2-desktop.webp", "alt": "Target setup screen choosing how a target is measured and phased", "w": 1200, "h": 750}], "kind": "desk", "link": null}, {"id": "ilaqa", "caps": [2, 3], "short": "ILAQA", "client": "Consumer running app, Karachi", "title": "ILAQA", "pitch": "A running app that turns the city into a game: close a loop on your run and the area inside it becomes your territory.", "problem": "Running apps log distance and pace, then stop there. ILAQA gives runners a reason to come back: claim the streets of their own neighbourhood, defend them, and compete with other runners across Karachi.", "built": ["GPS run tracking in a mobile app, where a closed route becomes claimed territory on the map", "A live map of Karachi territories, with each runner&#39;s area in square metres", "Leaderboards by area, distance and number of territories", "Zone races, distance races and city challenges, each with dates and entrants", "A companion website for exploring territories, rankings and competitions"], "standout": "The map is the scoreboard. Each territory comes from the closed loop a runner actually ran, so the city&#39;s rankings are drawn straight from real streets.", "tags": ["Mobile app", "TypeScript web", "C# backend", "Maps &amp; GPS"], "shots": [{"src": "shots/ilaqa-1-desktop.webp", "alt": "ILAQA website hero: Run your city, own your ILAQA, with the run, close the loop and claim your area steps", "w": 800, "h": 492}, {"src": "shots/ilaqa-2-desktop.webp", "alt": "ILAQA leaderboard showing the champion and silver runners by area claimed", "w": 788, "h": 500}], "kind": "desk", "link": ["https://ilaqa-five.vercel.app/", "Visit the ILAQA site"]}];
+var CAPS=["Multi-company data","Approvals & audit trail","Field mobile capture","Automated checks","Bilingual interfaces","Sensitive data & consent"];
+var AUTOS=[{"cat": "Operations", "name": "Support Triage", "desc": "Watches the inbox, rates priority and sentiment, summarises what needs action and sends urgent messages to Slack.", "pic": {"key": "auto-triage.webp", "kind": "shot", "alt": "Sample output: Slack channel with urgent and needs-reply email summaries", "src": "shots/auto-triage.webp"}}, {"cat": "Operations", "name": "Sales Velocity Analyst", "desc": "Answers plain-English questions on sales speed per SKU and distribution centre, using only exact figures from the data.", "pic": {"key": "auto-velocity.webp", "kind": "shot", "alt": "Sample output: Assistant answering which products sold fastest, with a table of units per day", "src": "shots/auto-velocity.webp"}}, {"cat": "Operations", "name": "FEFO Margin Rescuer Agent", "desc": "Flags stock that expires within 45 days across 33 distribution centres and recommends where to move it.", "pic": {"key": "auto-fefo.webp", "kind": "shot", "alt": "Sample output: Table of batches expiring within 45 days with recommended transfers", "src": "shots/auto-fefo.webp"}}, {"cat": "Finance", "name": "Approved Supplier Compliance Agent", "desc": "Checks whether a vendor may be paid, returns its vendor ID, spend category and payment terms, and blocks off-list vendors.", "pic": {"key": "auto-supplier.webp", "kind": "shot", "alt": "Sample output: Payment run with each vendor approved or blocked", "src": "shots/auto-supplier.webp"}}, {"cat": "Finance", "name": "Cost Management Assistant", "desc": "Audits invoices against the approved supplier list and spending policy, warns at 5% over budget, blocks at 10% and logs each decision with its reason.", "pic": {"key": "auto-cost.webp", "kind": "shot", "alt": "Sample output: Airtable log of invoices marked pass, warn or block with reasons", "src": "shots/auto-cost.webp"}}, {"cat": "Finance", "name": "Financial Analyst", "desc": "Keeps participants' and shareholders' funds apart and answers finance questions with audit-ready, Shariah-compliant figures.", "pic": {"key": "auto-fin.webp", "kind": "shot", "alt": "Sample output: Assistant answering a takaful fund surplus question", "src": "shots/auto-fin.webp"}}, {"cat": "Finance", "name": "Profit and Loss Analysis Agent", "desc": "Pulls live ledger and budget data, maps it to the chart of accounts and writes the monthly P&L and variance report with EBITDA.", "pic": {"key": "auto-pnl.webp", "kind": "shot", "alt": "Sample output: Monthly P&L with actual, budget, variance and commentary", "src": "shots/auto-pnl.webp"}}, {"cat": "Finance", "name": "PSX Daily Market Digest", "desc": "Emails a daily AI-written Pakistan Stock Exchange briefing with market impact, sentiment and trading ideas.", "pic": {"key": "auto-psx.webp", "kind": "shot", "alt": "Sample output: Morning stock exchange digest email", "src": "shots/auto-psx.webp"}}, {"cat": "Sales & growth", "name": "Scrape and Cold Email Agent", "desc": "Researches leads, enriches contact details from their websites, then drafts and sends outreach from a Google Sheet.", "pic": {"key": "auto-scrape.webp", "kind": "shot", "alt": "Sample output: Lead tracker sheet with contacts found and email status", "src": "shots/auto-scrape.webp"}}, {"cat": "Sales & growth", "name": "B2B Lead Generator", "desc": "Writes personalised outbound emails to corporate wellness prospects and sends them through Gmail.", "pic": {"key": "auto-b2b.webp", "kind": "shot", "alt": "Sample output: Personalised outreach email to an HR director", "src": "shots/auto-b2b.webp"}}, {"cat": "Sales & growth", "name": "Lead Nurturing and Conversation Agent", "desc": "Chats with a fitness brand's prospects using its sales knowledge base and alerts the team on Slack when a lead is ready.", "pic": {"key": "auto-nurture.webp", "kind": "shot", "alt": "Sample output: Website chat booking a free fitness session, with a Slack alert", "src": "shots/auto-nurture.webp"}}, {"cat": "Sales & growth", "name": "Google Maps Lead Generator", "desc": "Finds local businesses on Google Maps, discovers their contact emails, sorts each lead with AI and hands sales a ready list.", "link": "https://ark-lead-finder.lovable.app/", "pic": {"key": "ark-sheet.webp", "kind": "sheet", "alt": "Lead generator results with a lead sheet of phone, email, rating and category", "src": "shots/ark-sheet.webp"}}, {"cat": "Sales & growth", "name": "Churn Prediction Agent", "desc": "Spots members at risk of leaving, sends retention offers by email and alerts the retention team on Slack.", "pic": {"key": "auto-churn.webp", "kind": "shot", "alt": "Sample output: At-risk members with risk scores and offers sent", "src": "shots/auto-churn.webp"}}, {"cat": "People & HR", "name": "Recruitment Assistant", "desc": "Scores resumes against the job description, competency framework and team culture, shortlists candidates and schedules interviews.", "pic": {"key": "auto-recruit.webp", "kind": "shot", "alt": "Sample output: Shortlist of candidates with scores and interview slots", "src": "shots/auto-recruit.webp"}}, {"cat": "People & HR", "name": "Research and JD Architect", "desc": "Reads company guidelines, researches the role and drafts a job description in minutes.", "pic": {"key": "auto-jd.webp", "kind": "shot", "alt": "Sample output: Drafted job description for a senior accountant", "src": "shots/auto-jd.webp"}}, {"cat": "People & HR", "name": "Probation Management Assistant", "desc": "Tracks probation review dates, sends reminders and escalations, and drafts the final HR letters.", "pic": {"key": "auto-probation.webp", "kind": "shot", "alt": "Sample output: Probation tracker with due, overdue and confirmed reviews", "src": "shots/auto-probation.webp"}}, {"cat": "People & HR", "name": "Employee Onboarding Assistant", "desc": "Builds a 30-60-90 plan per department, creates documents, schedules the first week and sends welcome emails and Slack introductions.", "pic": {"key": "auto-onboard.webp", "kind": "shot", "alt": "Sample output: 30-60-90 day onboarding plan and first-week schedule", "src": "shots/auto-onboard.webp"}}, {"cat": "People & HR", "name": "LinkedIn Job Scraper Bot", "desc": "Collects new LinkedIn job posts, structures them and delivers them by email and messaging.", "pic": {"key": "auto-linkedin.webp", "kind": "shot", "alt": "Sample output: Slack channel listing new matching job posts", "src": "shots/auto-linkedin.webp"}}, {"cat": "Hospitality & media", "name": "Restaurant Chatbot", "desc": "Answers menu, hours and general questions at any time of day, and books tables after checking availability.", "link": "https://biteconnect-hub.lovable.app/", "pic": {"key": "bite-phone.webp", "kind": "phone", "alt": "Restaurant chatbot greeting a guest in an Instagram-style chat", "src": "shots/bite-phone.webp"}}, {"cat": "Hospitality & media", "name": "Restaurant Reservation Agent", "desc": "Checks availability, takes bookings and answers guest questions around the clock, with confirmation emails.", "pic": {"key": "auto-reserve.webp", "kind": "shot", "alt": "Sample output: Table booking confirmation email", "src": "shots/auto-reserve.webp"}}, {"cat": "Hospitality & media", "name": "Long-to-Short YouTube Clipper", "desc": "Transcribes a long video, picks clip start and end points with AI and logs each clip to Google Sheets.", "pic": {"key": "auto-clipper.webp", "kind": "shot", "alt": "Sample output: Sheet of clip start and end times with hooks and scores", "src": "shots/auto-clipper.webp"}}, {"cat": "Hospitality & media", "name": "Daily Scraping and Newsletter Agent", "desc": "Scrapes chosen sources every day and turns what it finds into a newsletter.", "pic": {"key": "auto-news.webp", "kind": "shot", "alt": "Sample output: Daily newsletter email with top stories", "src": "shots/auto-news.webp"}}];
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function esc(t){var d=document.createElement('div');d.textContent=t;return d.innerHTML}
+
+/* ---- patch panel ---- */
+var jacks=document.getElementById('jacks'), svg=document.getElementById('cableSvg'), paths=[];
+CAPS.forEach(function(c,i){
+  var b=document.createElement('button');b.type='button';b.className='jack';
+  b.innerHTML='<span class="lbl">'+esc(c)+'</span><span class="dot"></span>';
+  b.addEventListener('click',function(){setCap(i);document.getElementById('work').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+  jacks.appendChild(b);
+  var y=50+i*100, p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d','M0 '+y+' C 55 '+y+', 45 300, 100 300');svg.appendChild(p);paths.push(p);
+});
+var jackEls=[].slice.call(jacks.children), live=document.getElementById('liveCount'), socket=document.getElementById('socket');
+function connect(i){paths[i].classList.add('on');jackEls[i].classList.add('on');live.textContent=(i+1)+' of 6 connected';if(i===5)socket.classList.add('on')}
+for(var k=0;k<6;k++)(function(k){reduce?connect(k):setTimeout(function(){connect(k)},400+k*240)})(k);
+
+/* ---- work index ---- */
+var idx=document.getElementById('index'), detail=document.getElementById('detail'), chipBox=document.getElementById('capChips');
+var cur=0, cap=null, open=false;
+var btns=PROJECTS.map(function(p,i){
+  var li=document.createElement('li'), b=document.createElement('button');
+  b.type='button';b.innerHTML='<i class="dot"></i><b>'+p.title+'</b><span>'+p.client+'</span>';
+  b.addEventListener('click',function(){show(i,true)});
+  li.appendChild(b);idx.appendChild(li);return b;
+});
+var none=document.createElement('li');none.className='none';none.textContent='No project matches this capability.';none.hidden=true;idx.appendChild(none);
+function chip(label,count,on,fn){var c=document.createElement('button');c.type='button';c.className='chip';c.innerHTML=esc(label)+(count!=null?'<small>'+count+'</small>':'');c.setAttribute('aria-pressed',on?'true':'false');c.addEventListener('click',fn);return c}
+function drawCapChips(){
+  chipBox.innerHTML='';
+  chipBox.appendChild(chip('All',PROJECTS.length,cap===null,function(){setCap(null)}));
+  CAPS.forEach(function(c,i){var n=PROJECTS.filter(function(p){return p.caps.indexOf(i)>-1}).length;chipBox.appendChild(chip(c,n,cap===i,function(){setCap(cap===i?null:i)}))});
+}
+function visible(){return PROJECTS.map(function(p,i){return i}).filter(function(i){return cap===null||PROJECTS[i].caps.indexOf(cap)>-1})}
+function setCap(c){
+  cap=c;drawCapChips();
+  var vis=visible();
+  btns.forEach(function(b,i){b.parentNode.hidden=vis.indexOf(i)<0});
+  none.hidden=vis.length>0;
+  if(vis.length&&vis.indexOf(cur)<0)show(vis[0],false);
+}
+function frame(s){return '<img src="'+s.src+'" alt="'+esc(s.alt)+'" width="'+s.w+'" height="'+s.h+'" decoding="async">'}
+function show(i,focus){
+  cur=i;open=false;var p=PROJECTS[i];
+  btns.forEach(function(b,j){b.setAttribute('aria-current',j===i?'true':'false')});
+  var s1=p.shots[0], s2=p.shots[1];
+  var hl=p.built.slice(0,3).map(function(t){return '<li>'+t+'</li>'}).join('');
+  var caps=p.caps.map(function(c){return '<span>'+esc(CAPS[c])+'</span>'}).join('');
+  var shotIdx=0;
+  var thumbs=p.shots.map(function(x,k){var ph=(k===1&&p.kind==='phone');return '<button type="button" class="'+(ph?'ph':'')+'" data-k="'+k+'" aria-pressed="'+(k===0)+'" aria-label="Show screen '+(k+1)+'"><img src="'+x.src+'" alt=""></button>'}).join('');
+  detail.innerHTML=
+   '<div class="stage"><div class="viewer" id="viewer"></div>'+(p.shots.length>1?'<div class="thumbs">'+thumbs+'</div>':'')+'</div>'+
+   '<div class="body"><p class="client">'+p.client+'</p><h3>'+p.title+'</h3><p class="pitch">'+p.pitch+'</p>'+
+   '<ul class="hl">'+hl+'</ul><div class="caps">'+caps+'</div>'+
+   '<div class="actions"><button type="button" class="btn btn-line" id="moreBtn" aria-expanded="false" aria-controls="more">Read the full case</button>'+
+   (p.link?'<a class="btn btn-line" href="'+p.link[0]+'" target="_blank" rel="noopener">'+p.link[1]+'</a>':'')+
+   '<div class="step"><button type="button" id="prevP" aria-label="Previous project">&#8249;</button><button type="button" id="nextP" aria-label="Next project">&#8250;</button></div></div>'+
+   '<div class="more" id="more" hidden><div><h4>The problem</h4><p>'+p.problem+'</p></div>'+
+   '<div><h4>What we built</h4><ul>'+p.built.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul></div>'+
+   '<div class="stand"><h4>Standout</h4><p>'+p.standout+'</p></div>'+
+   '<div style="grid-column:1/-1"><h4>Built with</h4><div class="tech">'+p.tags.map(function(t){return '<span>'+t+'</span>'}).join('')+'</div></div></div></div>';
+  var viewer=document.getElementById('viewer');
+  function view(k){shotIdx=k;var x=p.shots[k],ph=(k===1&&p.kind==='phone');viewer.className='viewer'+(ph?' phone':'');
+    viewer.innerHTML='<button type="button" aria-label="Open screenshot full size"><img src="'+x.src+'" alt="'+esc(x.alt)+'" width="'+x.w+'" height="'+x.h+'" decoding="async"></button>';
+    var im=viewer.querySelector('img');viewer.querySelector('button').addEventListener('click',function(){zoom(im)});
+    [].forEach.call(detail.querySelectorAll('.thumbs button'),function(t){t.setAttribute('aria-pressed',t.dataset.k==k?'true':'false')});}
+  view(0);
+  [].forEach.call(detail.querySelectorAll('.thumbs button'),function(t){t.addEventListener('click',function(){view(+t.dataset.k)})});
+  var mb=document.getElementById('moreBtn'), more=document.getElementById('more');
+  mb.addEventListener('click',function(){var o=more.hidden;more.hidden=!o;mb.setAttribute('aria-expanded',o?'true':'false');mb.textContent=o?'Show less':'Read the full case'});
+  function step(d){var v=visible(),k=v.indexOf(cur);show(v[(k+d+v.length)%v.length],false)}
+  document.getElementById('prevP').addEventListener('click',function(){step(-1)});
+  document.getElementById('nextP').addEventListener('click',function(){step(1)});
+  if(focus&&window.innerWidth<1000)detail.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+drawCapChips();show(0,false);
+window.addEventListener('load',function(){PROJECTS.forEach(function(p){p.shots.forEach(function(x){var i=new Image();i.decoding='async';i.src=x.src})})});
+
+/* ---- automations ---- */
+var grid=document.getElementById('agrid'), aChips=document.getElementById('autoChips'), aCat=null;
+var cats=[];AUTOS.forEach(function(a){if(cats.indexOf(a.cat)<0)cats.push(a.cat)});
+AUTOS.forEach(function(a){
+  var c=document.createElement('article');c.className='acard';c.dataset.cat=a.cat;
+  var cls=a.pic.kind==='phone'?' phone':(a.pic.kind==='sheet'?' contain':'');
+  var badge=a.link?'<span class="badge live">Live demo</span>':'';
+  c.innerHTML='<button type="button" class="pic'+cls+'" aria-label="Open picture full size"><img src="'+a.pic.src+'" alt="'+esc(a.pic.alt)+'" loading="lazy" decoding="async">'+badge+'</button>'+
+    '<div class="in"><span class="cat">'+esc(a.cat)+'</span><b>'+esc(a.name)+'</b><p>'+esc(a.desc)+'</p>'+(a.link?'<a href="'+a.link+'" target="_blank" rel="noopener">Try the live demo</a>':'')+'</div>';
+  var im=c.querySelector('.pic img');c.querySelector('.pic').addEventListener('click',function(){zoom(im)});
+  grid.appendChild(c);
+});
+function drawAuto(){
+  aChips.innerHTML='';
+  aChips.appendChild(chip('All',AUTOS.length,aCat===null,function(){aCat=null;drawAuto()}));
+  cats.forEach(function(c){aChips.appendChild(chip(c,AUTOS.filter(function(a){return a.cat===c}).length,aCat===c,function(){aCat=aCat===c?null:c;drawAuto()}))});
+  [].forEach.call(grid.children,function(el){el.hidden=aCat!==null&&el.dataset.cat!==aCat});
+}
+drawAuto();
+
+/* ---- copy + lightbox ---- */
+var cb=document.getElementById('copyEmail');
+cb.addEventListener('click',function(){
+  var t='dev@gettingswitchboard.com';
+  function done(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy'},1800)}
+  function fb(){var r=document.createRange();r.selectNodeContents(document.querySelector('.mail'));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+  try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
+});
+var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg');
+function zoom(im){lbImg.src=im.src;lbImg.alt=im.alt;lb.hidden=false;document.getElementById('lbClose').focus()}
+function closeLb(){lb.hidden=true;lbImg.removeAttribute('src')}
+lb.addEventListener('click',closeLb);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!lb.hidden)closeLb()});
+})();
+</script>
+</body>
+</html>
